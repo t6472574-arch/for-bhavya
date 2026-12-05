@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bhavya’s Cute Match</title>
+<style>
+:root{--bg:#ffe4ec;--card:#fff8fb;--back:#ff8fab;--ink:#5a2a3c;--gold:#ffb703;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px 14px;gap:12px}
+h1{margin:0;font-size:28px;text-align:center}
+#sub{margin:0;font-size:16px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:380px}
+.c{aspect-ratio:1;border:0;border-radius:18px;background:var(--back);font-size:34px;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 #e0637f;transition:transform .15s}
+.c:active{transform:translateY(2px)}
+.c.o{background:var(--card);box-shadow:0 4px 0 #f1c9d6}
+.c.m{background:#ffe9a8;box-shadow:0 4px 0 #e6c45a}
+.c:focus-visible,#again:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#note{min-height:64px;max-width:380px;text-align:center;font-size:18px;line-height:1.4;background:var(--card);border-radius:16px;padding:12px 16px;width:100%}
+#again{font:inherit;font-size:18px;border:0;border-radius:999px;background:var(--ink);color:#fff;padding:10px 26px;cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>Bhavya’s Cute Match</h1>
+<p id="sub">Moves: <span id="mv">0</span></p>
+<div id="grid"></div>
+<div id="note">Flip two cards. Every match unlocks a note for you.</div>
+<button id="again" class="hidden">Play again</button>
+<script>
+const SETS=[
+["🧸","Your smile is my favourite thing to see."],
+["🍫","You make even boring days feel sweet."],
+["🌸","You’re the prettiest part of my day."],
+["☕","I’d share my last cup of chai with you."],
+["🐱","You’re cuter than every cat on the internet."],
+["⭐","You’re the brightest star in my life."]];
+const FINAL="You matched them all, Bhavya. You matter to me, always. 💗";
+let first=null,lock=false,moves=0,found=0;
+const grid=document.getElementById("grid"),note=document.getElementById("note"),mv=document.getElementById("mv"),again=document.getElementById("again");
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setup(){
+ grid.innerHTML="";first=null;lock=false;moves=0;found=0;mv.textContent=0;again.classList.add("hidden");
+ note.textContent="Flip two cards. Every match unlocks a note for you.";
+ const cards=shuffle([...SETS,...SETS].map((s,i)=>({e:s[0],n:s[1]})));
+ for(const c of cards){
+  const b=document.createElement("button");b.className="c";b.textContent="💗";b.setAttribute("aria-label","Hidden card");
+  b.onclick=()=>flip(b,c);grid.appendChild(b)}
+}
+function flip(b,c){
+ if(lock||b.classList.contains("o")||b.classList.contains("m"))return;
+ b.classList.add("o");b.textContent=c.e;
+ if(!first){first={b,c};return}
+ moves++;mv.textContent=moves;
+ if(first.c.e===c.e){
+  first.b.classList.add("m");b.classList.add("m");note.textContent=c.n;found++;first=null;
+  if(found===SETS.length){setTimeout(()=>{note.textContent=FINAL;again.classList.remove("hidden")},1400)}
+ }else{
+  lock=true;const a=first.b;first=null;
+  setTimeout(()=>{a.classList.remove("o");b.classList.remove("o");a.textContent="💗";b.textContent="💗";lock=false},750)}
+}
+again.onclick=setup;setup();
+</script>
+</body>
+</html>
